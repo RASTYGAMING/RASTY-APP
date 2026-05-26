@@ -1,0 +1,849 @@
+<div id="lang-screen" class="screen active">
+    <h2 data-i18n="welcome">بەخێربێن بۆ ڕاستی ئەپ - Welcome to rasty app</h2>
+    <div class="lang-buttons">
+        <button onclick="enterApp('sorani', 'rtl')">کوردی سۆرانی</button>
+        <button onclick="enterApp('badini', 'rtl')">کوردی بادینی</button>
+        <button onclick="enterApp('en', 'ltr')">English</button>
+        <button onclick="enterApp('ar', 'rtl')">العربية</button>
+    </div>
+</div>
+
+<div id="main-app" class="screen" style="display: none;">
+    <div id="tab-time" class="tab-content active-tab">
+        <select id="in-app-lang" class="lang-selector" onchange="changeAppLanguage()">
+            <option value="sorani">کوردی سۆرانی</option>
+            <option value="badini">کوردی بادینی</option>
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+        </select>
+        <div class="time-widget">
+            <div id="clock-display" class="clock">00:00:00</div>
+            <div id="date-display" class="date">بەروار</div>
+        </div>
+    </div>
+
+    <div id="tab-calc" class="tab-content">
+        <div class="calc-container">
+            <div id="calc-paper" style="background: #fdf6e3; color: #333; height: 80px; overflow-y: auto; text-align: left; padding: 10px; font-family: monospace; border-radius: 5px; margin-bottom: 10px; direction: ltr; font-size: 16px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);">
+            </div>
+            
+            <input type="text" id="calc-display" disabled value="0">
+            <div class="discount-box">
+                <input type="number" id="discount-input" data-i18n-placeholder="discount_plc" placeholder="ڕێژەی داشکان %">
+                <button onclick="applyDiscount()" data-i18n="discount_btn">داشکان</button>
+            </div>
+            <div class="calc-grid">
+                <button class="btn-clear" onclick="clearCalc()">C</button>
+                <button class="btn-num" onclick="press('0000')">0000</button>
+                <button class="btn-num" onclick="press('000')">000</button>
+                <button class="btn-op" onclick="press('/')">÷</button>
+
+                <button class="btn-num" onclick="press('7')">7</button>
+                <button class="btn-num" onclick="press('8')">8</button>
+                <button class="btn-num" onclick="press('9')">9</button>
+                <button class="btn-op" onclick="press('*')">×</button>
+
+                <button class="btn-num" onclick="press('4')">4</button>
+                <button class="btn-num" onclick="press('5')">5</button>
+                <button class="btn-num" onclick="press('6')">6</button>
+                <button class="btn-op" onclick="press('-')">-</button>
+
+                <button class="btn-num" onclick="press('1')">1</button>
+                <button class="btn-num" onclick="press('2')">2</button>
+                <button class="btn-num" onclick="press('3')">3</button>
+                <button class="btn-op" onclick="press('+')">+</button>
+
+                <button class="btn-num" onclick="press('0')" style="grid-column: span 2;">0</button>
+                <button class="btn-num" onclick="press('.')">.</button>
+                <button class="btn-equal" onclick="calculate()">=</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-music" class="tab-content">
+        <h3 style="color: #4caf50;" data-i18n="music_title">میوزیکی ناو مۆبایلەکەت 🎵</h3>
+        <input type="file" id="music-upload" accept="audio/*" multiple style="margin-bottom: 20px; width:100%; color: white;">
+        <audio id="local-audio-player" controls style="width: 100%;"></audio>
+        <div id="music-list" class="surah-grid" style="margin-top: 15px;"></div>
+    </div>
+
+    <div id="tab-quran" class="tab-content">
+        <h3 style="color: #4caf50;" data-i18n="quran_title">قورئانی پیرۆز - سعد الغامدي</h3>
+        <audio id="audio-player" controls></audio>
+        <div id="surah-list" class="surah-grid"></div>
+    </div>
+
+    <div id="tab-games" class="tab-content">
+        <div id="game-menu" class="game-menu">
+            <h2 data-i18n="games_title">بەشی یارییەکان</h2>
+            <button onclick="openGame('xo')" data-i18n="game_xo">یاری X O</button>
+            <button onclick="openGame('runner')" data-i18n="game_runner">یاری ڕاکردن 🏃‍♂️</button>
+            <button onclick="openGame('snake')" data-i18n="game_snake">یاری مارەکە 🐍</button>
+            <button onclick="openGame('tennis')" data-i18n="game_tennis">یاری تێنس 🏓</button>
+            <button onclick="openGame('penalty')" data-i18n="game_penalty">یاری پەنالتی ⚽</button>
+            <button onclick="openGame('car')" data-i18n="game_car">یاری سەیارە 🚗</button>
+            <button onclick="openGame('riddle')" data-i18n="game_riddle">یاری مەتەڵ 🧠</button>
+            <button onclick="openGame('jokes')" data-i18n="game_jokes">بەشی نوکتە 😂</button>
+        </div>
+        
+        <div id="game-xo" class="game-container">
+            <button class="back-btn" onclick="exitGame()" data-i18n="btn_back">⬅ گەڕانەوە</button>
+            <h3 id="xo-status">دەستی X</h3>
+            <div class="xo-grid">
+                <button class="xo-cell" onclick="playXO(0)"></button><button class="xo-cell" onclick="playXO(1)"></button><button class="xo-cell" onclick="playXO(2)"></button>
+                <button class="xo-cell" onclick="playXO(3)"></button><button class="xo-cell" onclick="playXO(4)"></button><button class="xo-cell" onclick="playXO(5)"></button>
+                <button class="xo-cell" onclick="playXO(6)"></button><button class="xo-cell" onclick="playXO(7)"></button><button class="xo-cell" onclick="playXO(8)"></button>
+            </div>
+            <button onclick="resetXO()" class="back-btn" style="margin-top:15px; background:#ff9800;" data-i18n="btn_new_game">یاری نوێ</button>
+        </div>
+
+        <div id="game-runner" class="game-container">
+            <button class="back-btn" onclick="exitGame()" data-i18n="btn_back">⬅ گەڕانەوە</button>
+            <p><span data-i18n="score_txt">خاڵ:</span> <span id="runner-score">0</span></p>
+            <canvas id="runnerCanvas" width="300" height="150" style="background: #87CEEB; border-bottom: 3px solid #8b4513; border-radius: 5px;"></canvas>
+            <button class="action-btn" onclick="runnerJump()" style="margin-top:15px; width:100%; background: #ff9800;" data-i18n="btn_jump">بازدان ⬆</button>
+        </div>
+
+        <div id="game-snake" class="game-container">
+            <button class="back-btn" onclick="exitGame()" data-i18n="btn_back">⬅ گەڕانەوە</button>
+            <p><span data-i18n="score_txt">خاڵ:</span> <span id="snake-score">0</span></p>
+            <canvas id="snakeCanvas" width="300" height="300"></canvas>
+        </div>
+
+        <div id="game-tennis" class="game-container">
+            <button class="back-btn" onclick="exitGame()" data-i18n="btn_back">⬅ گەڕانەوە</button>
+            <div id="tennis-setup">
+                <h3 style="color:#ff9800;" data-i18n="tennis_level">ئاستی یاری هەڵبژێرە</h3>
+                <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 10px;">
+                    <button onclick="startTennis('easy')" class="action-btn" style="background: #4caf50;" data-i18n="btn_easy">ئاسان</button>
+                    <button onclick="startTennis('hard')" class="action-btn" style="background: #f44336;" data-i18n="btn_hard">قورس</button>
+                </div>
+            </div>
+            <div id="tennis-play" style="display:none;">
+                <p style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">
+                    <span data-i18n="you_txt">تۆ</span>: <span id="player-score" style="color:#4caf50;">0</span> &nbsp;|&nbsp; 
+                    <span data-i18n="bot_txt">ڕۆبۆت</span>: <span id="comp-score" style="color:#f44336;">0</span>
+                </p>
+                <canvas id="tennisCanvas" width="300" height="400"></canvas>
+            </div>
+        </div>
+
+        <div id="game-penalty" class="game-container">
+            <button class="back-btn" onclick="exitGame()" data-i18n="btn_back">⬅ گەڕانەوە</button>
+            <h3 style="color:#ff9800;" data-i18n="game_penalty">یاری پەنالتی ⚽</h3>
+            <p style="font-size: 18px; font-weight: bold;"><span data-i18n="you_txt">تۆ</span>: <span id="pen-player" style="color:lime;">0</span> | <span data-i18n="goalie_txt">گۆڵچی</span>: <span id="pen-bot" style="color:red;">0</span></p>
+            <h4 id="pen-msg" style="height: 25px; margin-bottom: 15px;" data-i18n="pen_msg_start">ئاڕاستەیەک هەڵبژێرە!</h4>
+            
+            <div id="penalty-area" style="position: relative; width: 280px; height: 180px; margin: 0 auto; background: #2e7d32; border: 3px solid white; border-bottom: none; border-radius: 10px 10px 0 0; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+                <div style="position: absolute; top: 0; left: 0; right: 0; height: 70px; border: 5px solid white; border-bottom: none; background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.3) 10px, rgba(255,255,255,0.3) 20px);"></div>
+                <div id="goalie" style="position: absolute; top: 25px; left: 125px; font-size: 35px; transition: 0.3s;">🧑‍🦱</div>
+                <div id="pen-ball" style="position: absolute; bottom: 10px; left: 130px; font-size: 25px; transition: 0.5s ease-out; z-index: 10;">⚽</div>
+            </div>
+
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+                <button onclick="shootPenalty('left')" class="action-btn" data-i18n="btn_left">چەپ</button>
+                <button onclick="shootPenalty('center')" class="action-btn" data-i18n="btn_center">ناوەڕاست</button>
+                <button onclick="shootPenalty('right')" class="action-btn" data-i18n="btn_right">ڕاست</button>
+            </div>
+        </div>
+
+        <div id="game-car" class="game-container">
+            <button class="back-btn" onclick="exitGame()" data-i18n="btn_back">⬅ گەڕانەوە</button>
+            <p><span data-i18n="score_txt">خاڵ:</span> <span id="car-score">0</span></p>
+            <canvas id="carCanvas" width="300" height="400"></canvas>
+            <div style="display:flex; justify-content:center; gap:20px; margin-top:10px;">
+                <button class="action-btn" ontouchstart="carMoveDir=-1" onmousedown="carMoveDir=-1" onmouseup="carMoveDir=0" ontouchend="carMoveDir=0" data-i18n="btn_left">⬅ چەپ</button>
+                <button class="action-btn" ontouchstart="carMoveDir=1" onmousedown="carMoveDir=1" onmouseup="carMoveDir=0" ontouchend="carMoveDir=0" data-i18n="btn_right">ڕاست ➡</button>
+            </div>
+        </div>
+
+        <div id="game-riddle" class="game-container">
+            <button class="back-btn" onclick="exitGame()" data-i18n="btn_back">⬅ گەڕانەوە</button>
+            <h3 style="color:#8338ec;" data-i18n="riddle_title">مەتەڵەکان (٥ دانە)</h3>
+            <div id="riddle-box" style="text-align: right; background: #1e1e1e; padding:15px; border-radius:10px;">
+            </div>
+            <button onclick="checkRiddles()" class="action-btn" style="margin-top:15px; width:100%; background:#4caf50;" data-i18n="riddle_check">پشکنینی وەڵامەکان</button>
+            <div id="riddle-result" style="margin-top:15px; font-weight:bold; font-size:18px;"></div>
+            <button onclick="initRiddle()" class="action-btn" style="margin-top:10px; width:100%; background:#2196f3;" data-i18n="riddle_next">٥ مەتەڵی دیکە</button>
+        </div>
+
+        <div id="game-jokes" class="game-container">
+            <button class="back-btn" onclick="exitGame()" data-i18n="btn_back">⬅ گەڕانەوە</button>
+            <h3 style="color:#ffeb3b;" data-i18n="jokes_title">بەشی نوکتە 😂</h3>
+            <div id="jokes-box" style="text-align: right; background: #1e1e1e; padding:15px; border-radius:10px; min-height: 200px; color: white;">
+            </div>
+            <button onclick="loadJokes()" class="action-btn" style="margin-top:15px; width:100%; background:#2196f3;" data-i18n="jokes_next">٥ نوکتەی تر</button>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <div class="nav-item" onclick="switchTab('tab-time')" data-i18n="nav_time">⏰ کات</div>
+        <div class="nav-item" onclick="switchTab('tab-calc')" data-i18n="nav_calc">🧮 حاسبە</div>
+        <div class="nav-item" onclick="switchTab('tab-music')" data-i18n="nav_music">🎵 میوزیک</div>
+        <div class="nav-item" onclick="switchTab('tab-quran')" data-i18n="nav_quran">📖 قورئان</div>
+        <div class="nav-item" onclick="switchTab('tab-games')" data-i18n="nav_games">🎮 یاری</div>
+    </div>
+</div>
+* { box-sizing: border-box; font-family: Tahoma, sans-serif; }
+body { margin: 0; background-color: #121212; color: #ffffff; overflow-x: hidden; }
+
+/* شاشەکان */
+.screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+.active { display: flex !important; }
+#main-app { justify-content: flex-start; padding-bottom: 70px; }
+.tab-content { display: none; width: 100%; max-width: 600px; padding: 20px; text-align: center; margin: 0 auto; }
+.active-tab { display: block; }
+
+.lang-buttons button { display: block; width: 250px; padding: 15px; margin: 10px auto; font-size: 18px; background: #3a86ff; color: white; border: none; border-radius: 8px; cursor: pointer; }
+
+/* نەڤیگەیشنی خوارەوە - ئێستا ٥ دانەیە */
+.nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; background: #1e1e1e; border-top: 1px solid #333; z-index: 100; direction: ltr; }
+.nav-item { flex: 1; text-align: center; padding: 10px 0; font-size: 13px; cursor: pointer; color: white; }
+.nav-item:hover { background: #333; color: #4caf50; }
+
+.lang-selector { padding: 10px; border-radius: 8px; border: 1px solid #555; background: #333; color: white; width: 200px; font-size: 16px; margin-bottom: 20px; }
+.time-widget { background: #1e1e1e; color: white; padding: 40px 20px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+.clock { font-size: 45px; font-weight: bold; font-family: monospace; direction: ltr; color: #4caf50; }
+.date { font-size: 18px; margin-top: 10px; }
+
+.calc-container { background: #1e1e1e; padding: 20px; border-radius: 15px; width: 100%; }
+#calc-display { width: 100%; font-size: 40px; padding: 15px; background: #000; color: #4caf50; border: none; border-radius: 10px; margin-bottom: 15px; direction: ltr; text-align: right; }
+.discount-box { display: flex; gap: 10px; margin-bottom: 15px; }
+.discount-box input { flex: 2; padding: 10px; border-radius: 5px; border: none; background: #333; color: white; }
+.discount-box button { flex: 1; background: #ff9800; border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 16px; }
+.calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.calc-grid button { padding: 20px 0; font-size: 20px; border: none; border-radius: 10px; cursor: pointer; }
+.btn-num { background: #333; color: white; }
+.btn-op { background: #ff9800; color: white; }
+.btn-clear { background: #f44336; color: white; }
+.btn-equal { background: #4caf50; color: white; }
+
+#audio-player { width: 100%; margin-bottom: 20px; }
+.surah-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-height: 50vh; overflow-y: auto; }
+.surah-grid button { padding: 15px 5px; background: #1e1e1e; color: #4caf50; border: 1px solid #333; border-radius: 8px; font-size: 14px; cursor: pointer; }
+
+.game-menu button { display: block; width: 100%; padding: 12px; margin: 8px 0; background: #8338ec; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+.game-container { display: none; }
+.back-btn { background: #f44336; color: white; padding: 10px 20px; border: none; border-radius: 5px; margin-bottom: 15px; width: 100%; font-size: 16px; cursor: pointer; }
+.action-btn { padding: 10px 15px; border: none; border-radius: 5px; background: #333; color: white; cursor: pointer; font-size:16px; }
+
+/* یارییەکان */
+.xo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 250px; margin: auto; }
+.xo-cell { width: 80px; height: 80px; font-size: 35px; background: #333; border: none; color: white; cursor: pointer; }
+canvas { background: #000; border: 2px solid #4caf50; border-radius: 5px; display: block; margin: 0 auto; max-width: 100%; }
+
+/* پەنالتی */
+.penalty-goal { width: 300px; height: 150px; border: 5px solid white; border-bottom: none; margin: 20px auto; position: relative; background: #2e7d32; }
+#goalie { font-size: 40px; position: absolute; bottom: 0; left: 130px; transition: 0.3s; }
+#pen-ball { font-size: 30px; position: absolute; bottom: -40px; left: 135px; transition: 0.5s; }
+
+/* مەتەڵ */
+.riddle-item { margin-bottom: 15px; border-bottom: 1px solid #444; padding-bottom: 10px; }
+.riddle-input { width: 100%; padding: 8px; margin-top: 5px; background: #333; color: white; border: 1px solid #555; border-radius: 5px; }
+
+/* نوکتە */
+.joke-item { margin-bottom: 15px; padding: 10px; background: #222; border-radius: 5px; border-right: 4px solid #ffeb3b; }
+const dict = {
+    'sorani': {
+        welcome: 'بەخێربێن بۆ ئەپەکە', nav_time: '⏰ کات', nav_calc: '🧮 حاسبە', nav_music: '🎵 میوزیک', nav_quran: '📖 قورئان', nav_games: '🎮 یاری',
+        discount_plc: 'ڕێژەی داشکان %', discount_btn: 'داشکان', music_title: 'میوزیکی ناو مۆبایلەکەت 🎵', quran_title: 'قورئانی پیرۆز', games_title: 'بەشی یارییەکان', 
+        game_xo: 'یاری X O', game_snake: 'یاری مارەکە 🐍', game_tennis: 'یاری تێنس 🏓', game_penalty: 'یاری پەنالتی ⚽', game_car: 'یاری سەیارە 🚗', game_riddle: 'یاری مەتەڵ 🧠', game_jokes: 'بەشی نوکتە 😂', game_runner: 'یاری ڕاکردن 🏃‍♂️',
+        btn_back: '⬅ گەڕانەوە', btn_new_game: 'یاری نوێ', score_txt: 'خاڵ:', tennis_level: 'ئاستی یاری هەڵبژێرە', btn_easy: 'ئاسان', btn_hard: 'قورس',
+        you_txt: 'تۆ', bot_txt: 'ڕۆبۆت', goalie_txt: 'گۆڵچی', pen_msg_start: 'ئاڕاستەیەک هەڵبژێرە!', btn_left: 'چەپ', btn_center: 'ناوەڕاست', btn_right: 'ڕاست',
+        riddle_title: 'مەتەڵەکان (٥ دانە)', riddle_check: 'پشکنینی وەڵامەکان', riddle_next: '٥ مەتەڵی دیکە', riddle_plc: 'وەڵامەکە بنووسە...',
+        jokes_title: 'بەشی نوکتە 😂', jokes_next: '٥ نوکتەی تر', result_txt: 'ئەنجام', right_txt: 'ڕاست', wrong_txt: 'هەڵە', correct_ans: 'ڕاست', btn_jump: 'بازدان ⬆'
+    },
+    'badini': {
+        welcome: 'ب خێر هاتی بۆ ئەپێ', nav_time: '⏰ دەم', nav_calc: '🧮 حاسبە', nav_music: '🎵 میوزیک', nav_quran: '📖 قورئان', nav_games: '🎮 یاری',
+        discount_plc: 'ڕێژا داشکاندنێ %', discount_btn: 'داشکاندن', music_title: 'میوزیکا مۆبایلا تە 🎵', quran_title: 'قورئانا پیرۆز', games_title: 'پشکا یارییان', 
+        game_xo: 'یارییا X O', game_snake: 'یارییا مارێ 🐍', game_tennis: 'یارییا تێنسێ 🏓', game_penalty: 'یارییا پەنالتی ⚽', game_car: 'یارییا ترومبێلێ 🚗', game_riddle: 'یارییا مەتەڵ 🧠', game_jokes: 'پشکا نوکتە 😂', game_runner: 'یارییا ڕەڤینێ 🏃‍♂️',
+        btn_back: '⬅ زڤرین', btn_new_game: 'یارییا نوی', score_txt: 'خاڵ:', tennis_level: 'ئاستێ یارییێ هەلبژێرە', btn_easy: 'ب ساناھی', btn_hard: 'ب زەحمەت',
+        you_txt: 'تە', bot_txt: 'ڕۆبۆت', goalie_txt: 'گۆلچی', pen_msg_start: 'ئاڕاستەیەکێ هەلبژێرە!', btn_left: 'چەپ', btn_center: 'ناڤەڕاست', btn_right: 'ڕاست',
+        riddle_title: 'مەتەڵ (٥ دانە)', riddle_check: 'پشکنینا بەرسڤان', riddle_next: '٥ مەتەڵێن دی', riddle_plc: 'بەرسڤێ بنڤێسە...',
+        jokes_title: 'پشکا نوکتە 😂', jokes_next: '٥ نوکتەیێن دی', result_txt: 'ئەنجام', right_txt: 'دروست', wrong_txt: 'خەلەت', correct_ans: 'دروست', btn_jump: 'بازدان ⬆'
+    },
+    'en': {
+        welcome: 'Welcome', nav_time: '⏰ Time', nav_calc: '🧮 Calc', nav_music: '🎵 Music', nav_quran: '📖 Quran', nav_games: '🎮 Games',
+        discount_plc: 'Discount %', discount_btn: 'Apply', music_title: 'Local Music 🎵', quran_title: 'Holy Quran', games_title: 'Games Section', 
+        game_xo: 'Tic Tac Toe', game_snake: 'Snake Game 🐍', game_tennis: 'Tennis 🏓', game_penalty: 'Penalty ⚽', game_car: 'Car Race 🚗', game_riddle: 'Riddles 🧠', game_jokes: 'Jokes 😂', game_runner: 'Runner Game 🏃‍♂️',
+        btn_back: '⬅ Back', btn_new_game: 'New Game', score_txt: 'Score:', tennis_level: 'Select Level', btn_easy: 'Easy', btn_hard: 'Hard',
+        you_txt: 'You', bot_txt: 'Bot', goalie_txt: 'Goalie', pen_msg_start: 'Pick a direction!', btn_left: 'Left', btn_center: 'Center', btn_right: 'Right',
+        riddle_title: 'Riddles (5 Items)', riddle_check: 'Check Answers', riddle_next: '5 More Riddles', riddle_plc: 'Type answer...',
+        jokes_title: 'Jokes 😂', jokes_next: '5 More Jokes', result_txt: 'Result', right_txt: 'Right', wrong_txt: 'Wrong', correct_ans: 'Ans', btn_jump: 'Jump ⬆'
+    },
+    'ar': {
+        welcome: 'أهلاً بك', nav_time: '⏰ الوقت', nav_calc: '🧮 حاسبة', nav_music: '🎵 موسيقى', nav_quran: '📖 قرآن', nav_games: '🎮 ألعاب',
+        discount_plc: 'خصم %', discount_btn: 'تطبيق', music_title: 'موسيقى الهاتف 🎵', quran_title: 'القرآن الكريم', games_title: 'قسم الألعاب', 
+        game_xo: 'إكس أو', game_snake: 'ثعبان 🐍', game_tennis: 'تنس 🏓', game_penalty: 'ضربات جزاء ⚽', game_car: 'سباق سيارات 🚗', game_riddle: 'ألغاز 🧠', game_jokes: 'نكت 😂', game_runner: 'لعبة الركض 🏃‍♂️',
+        btn_back: '⬅ رجوع', btn_new_game: 'لعبة جديدة', score_txt: 'النقاط:', tennis_level: 'اختر المستوى', btn_easy: 'سهل', btn_hard: 'صعب',
+        you_txt: 'أنت', bot_txt: 'الروبوت', goalie_txt: 'الحارس', pen_msg_start: 'اختر اتجاهاً!', btn_left: 'يسار', btn_center: 'وسط', btn_right: 'يمين',
+        riddle_title: 'ألغاز (٥ ألغاز)', riddle_check: 'تحقق من الإجابات', riddle_next: '٥ ألغاز أخرى', riddle_plc: 'اكتب الإجابة...',
+        jokes_title: 'نكت 😂', jokes_next: '٥ نكت أخرى', result_txt: 'النتيجة', right_txt: 'صح', wrong_txt: 'خطأ', correct_ans: 'الجواب', btn_jump: 'قفز ⬆'
+    }
+};
+
+const multiLangData = {
+    'sorani': {
+        riddles: [
+            {q: "ئەو چییە کە دەڕوات بەڵام قاچی نییە، دەگری بەڵام چاوی نییە؟", a: "هەور"},
+            {q: "ئەو چییە هەتا زۆرتر لێی ببەیت گەورەتر دەبێت؟", a: "چاڵ"},
+            {q: "کام شتە هەمیشە لە پێشتبە بەڵام نایبینیت؟", a: "داهاتوو"},
+            {q: "ئەو چییە باڵی نییە بەڵام دەفڕێت؟", a: "دەنگ"},
+            {q: "سەوزە لە بازاڕ، سورە لەناو ئاو، زەردە لەناو دەست؟", a: "خەنە"},
+            {q: "ئەو چییە کە هەتە بەڵام خەڵک زیاتر بەکاریدەهێنن؟", a: "ناو"},
+            {q: "چییە پڕە لە کون بەڵام ئاو دەگرێت؟", a: "ئیسفەنج"},
+            {q: "چییە ژوورێک پڕ دەکاتەوە بەڵام جێگە ناگرێت؟", a: "ڕووناکی"}
+        ],
+        jokes: [
+            "یەکێک دەچێتە سەر قەبران مۆبایلەکەی دەکاتە سایلەنت، لێیان پرسی بۆ؟ وتی با مردووەکان خەبەریان نەبێتەوە.",
+            "مامۆستا بە قوتابی دەڵێت: بۆچی ئەرکەکانت نەکردووە؟ قوتابی: چونکە لە ماڵەوە خەریکی شەڕ بووین، مامۆستا: کێ و کێ؟ قوتابی: من و خەو.",
+            "کابرایەک تەلەفۆن بۆ پۆلیس دەکات دەڵێت: دەنگێکی سەیر لە ماڵەکەمان دێت! پۆلیس: لە کوێیە؟ کابرا: لە گیرفانمە پارەم نییە.",
+            "مامۆستا: ئەو وشەیە چییە کە هەمیشە هەڵە دەنووسرێت؟ قوتابی: وشەی 'هەڵە'.",
+            "یەکێک ئاو دەخواتەوە، دەبینێت ئاوەکە پیسە، دەیپاڵێوێت ئینجا دەیخواتەوە.",
+            "یەکێک مۆبایلەکەی دەکەوێتە ئاوەوە، دەیخاتە ناو برنجەوە، بەیانی هەڵدەستێت دەبینێت چینییەکان هاتوون چاکیشیان کردووە."
+        ]
+    },
+    'badini': {
+        riddles: [
+            {q: "ئەو چتە کو دچیت لێ پێ نینن، دکەتە گری لێ چاڤ نینن؟", a: "عەور"},
+            {q: "ئەو چتە هەر چەند ژێ ببەی دێ مەزنتر لێ هێت؟", a: "چال"},
+            {q: "کیژ چتە هەرتم ل پێشیا تە یە لێ تو نابینی؟", a: "پاشەڕۆژ"},
+            {q: "ئەو چتە کو باڵ نینن لێ دفرێت؟", a: "دەنگ"},
+            {q: "کەسکە ل بازاڕی، سۆرە د ناڤ ئاڤێ دا، زەرە د ناڤ دەستی دا؟", a: "خەنە"},
+            {q: "ئەو چتە کو یێ تە یە لێ خەلک پتر ب کاردئینن؟", a: "ناڤ"},
+            {q: "چتە تژی کونە لێ ئاڤێ دگریت؟", a: "ئیسفەنج"},
+            {q: "چتە ژوورەکێ تژی دکەت لێ جیهـ ناگریت؟", a: "ڕووناهی"}
+        ],
+        jokes: [
+            "ئێک دچیتە سەر قەبرستانێ مۆبایلا خۆ دکەتە سایلەنت، ژێ پرسین بۆچی؟ گۆت دا مری خەبەر نەبن.",
+            "مامۆستا ب قوتابی دبێژیت: بۆچی ئەرکێن خۆ نەکرینە؟ قوتابی: چونکی ل مالێ ئەم مژیلی شەڕی بوین، مامۆستا: کێ و کێ؟ قوتابی: ئەز و خەو.",
+            "کابرا تەلەفۆنێ بۆ پۆلیسی دکەت دبێژیت: دەنگەکێ سەیر ل مالا مە دهێت! پۆلیس: ل کیڤەیە؟ کابرا: ل بەریکا منە پارە نینن.",
+            "مامۆستا: ئەو پەیڤا هەرتم خەلەت دهێتە نڤێسین چیە؟ قوتابی: پەیڤا 'خەلەت'.",
+            "ئێک ئاڤێ ڤەدخۆت، دبینیت ئاڤا پیسە، دپالێویت پاشان ڤەدخۆت.",
+            "ئێک مۆبایلا وی دکەڤیتە ناڤ ئاڤێ، دکەتە ناڤ برنجی دا، سپێدێ ڕادبیت دبینیت چینی هاتینە چێکرینە."
+        ]
+    },
+    'en': {
+        riddles: [
+            {q: "What has legs, but doesn't walk?", a: "table"},
+            {q: "What gets wetter as it dries?", a: "towel"},
+            {q: "What has to be broken before you can use it?", a: "egg"},
+            {q: "I’m tall when I’m young, and I’m short when I’m old. What am I?", a: "candle"},
+            {q: "What has a neck but no head?", a: "bottle"},
+            {q: "What has keys but can't open locks?", a: "piano"},
+            {q: "What belongs to you but others use it more?", a: "name"},
+            {q: "What is full of holes but still holds water?", a: "sponge"}
+        ],
+        jokes: [
+            "Why don't scientists trust atoms? Because they make up everything!",
+            "I invented a new word! Plagiarism!",
+            "Why did the scarecrow win an award? Because he was outstanding in his field!",
+            "What do you call fake spaghetti? An impasta!",
+            "Why did the bicycle fall over? Because it was two-tired!",
+            "What do you call a bear with no teeth? A gummy bear!"
+        ]
+    },
+    'ar': {
+        riddles: [
+            {q: "ما هو الشيء الذي يمشي بلا أرجل ويبكي بلا عيون؟", a: "السحاب"},
+            {q: "ما هو الشيء الذي كلما أخذت منه كبر؟", a: "الحفرة"},
+            {q: "ما هو الشيء الذي أمامك دائماً ولكنك لا تراه؟", a: "المستقبل"},
+            {q: "ما هو الشيء الذي له أسنان ولا يعض؟", a: "المشط"},
+            {q: "ما هو الشيء الذي يملكه الشخص ويستخدمه الآخرون أكثر منه؟", a: "الاسم"},
+            {q: "ما هو الشيء المليء بالثقوب ولكنه يحتفظ بالماء؟", a: "الإسفنج"},
+            {q: "له رقبة وليس له رأس، فما هو؟", a: "الزجاجة"},
+            {q: "ما هو الشيء الذي لا يبتل حتى لو دخل الماء؟", a: "الضوء"}
+        ],
+        jokes: [
+            "مرة واحد غبي راح المقبرة شغل بلوتوث عشان يرسل للموتى.",
+            "مدرس سأل طالب: ليه ما عملت الواجب؟ الطالب: لأننا كنا في حرب بالبيت! المدرس: مين ومين؟ الطالب: أنا والنوم.",
+            "واحد اتصل بالشرطة قالهم في صوت غريب في بيتنا! الشرطة: فين؟ قال: في جيبي مفيهوش فلوس.",
+            "مرة واحد شرب ماء شافه وسخ، قام صفاه وشربه.",
+            "مدرس: ما هي الكلمة التي تُكتب دائماً 'خطأ'؟ الطالب: كلمة 'خطأ'."
+        ]
+    }
+};
+
+let currentLang = 'sorani';
+
+function enterApp(lang, dir) {
+    let langScreen = document.getElementById('lang-screen');
+    langScreen.classList.remove('active');
+    langScreen.style.display = 'none';
+    
+    let mainApp = document.getElementById('main-app');
+    mainApp.style.display = 'flex';
+    mainApp.classList.add('active');
+    
+    document.getElementById('in-app-lang').value = lang;
+    setLanguage(lang, dir);
+    generateSurahs();
+}
+
+function changeAppLanguage() {
+    let lang = document.getElementById('in-app-lang').value;
+    let dir = (lang === 'en') ? 'ltr' : 'rtl';
+    setLanguage(lang, dir);
+}
+
+function setLanguage(lang, dir) {
+    currentLang = lang;
+    document.documentElement.dir = dir;
+    document.documentElement.lang = (lang === 'en') ? 'en' : 'ckb';
+    document.getElementById('riddle-box').style.textAlign = (dir === 'rtl') ? 'right' : 'left';
+    document.getElementById('jokes-box').style.textAlign = (dir === 'rtl') ? 'right' : 'left';
+    
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        if(dict[lang][el.getAttribute('data-i18n')]) {
+            el.innerText = dict[lang][el.getAttribute('data-i18n')];
+        }
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        if(dict[lang][el.getAttribute('data-i18n-placeholder')]) {
+            el.placeholder = dict[lang][el.getAttribute('data-i18n-placeholder')];
+        }
+    });
+    updateTime();
+    initRiddle(); 
+    loadJokes();
+}
+
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active-tab'));
+    document.getElementById(tabId).classList.add('active-tab');
+}
+
+const kurdishMonths = ["کانوونی دووەم", "شوبات", "ئازار", "نیسان", "ئایار", "حوزەیران", "تەممووز", "ئاب", "ئەیلوول", "تشرینی یەکەم", "تشرینی دووەم", "کانوونی یەکەم"];
+const kurdishDays = ["یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە"];
+
+function updateTime() {
+    let now = new Date();
+    document.getElementById('clock-display').innerText = now.toLocaleTimeString('en-US', { hour12: false });
+    
+    if (currentLang === 'sorani' || currentLang === 'badini') {
+        let dateString = `${kurdishDays[now.getDay()]}، ${now.getDate()} ${kurdishMonths[now.getMonth()]} ${now.getFullYear()}`;
+        document.getElementById('date-display').innerText = dateString;
+    } else {
+        let localeCode = (currentLang === 'ar') ? 'ar-EG' : 'en-US';
+        document.getElementById('date-display').innerText = now.toLocaleDateString(localeCode, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+}
+setInterval(updateTime, 1000);
+
+let calcDisplay = document.getElementById('calc-display');
+function press(val) {
+    if (['0', 'هەڵە', 'Error', 'خطأ'].includes(calcDisplay.value)) calcDisplay.value = val;
+    else calcDisplay.value += val;
+}
+function clearCalc() { calcDisplay.value = '0'; }
+
+// نوێکردنەوەی حاسبە بۆ تۆمارکردن لەسەر وەرەقەکە
+function calculate() {
+    try { 
+        let exp = calcDisplay.value;
+        let ans = eval(exp);
+        calcDisplay.value = ans; 
+        
+        let paper = document.getElementById('calc-paper');
+        paper.innerHTML += `<div>${exp} = <strong>${ans}</strong></div>`;
+        paper.scrollTop = paper.scrollHeight;
+    } 
+    catch { calcDisplay.value = 'هەڵە'; }
+}
+
+function applyDiscount() {
+    let val = parseFloat(calcDisplay.value), dis = parseFloat(document.getElementById('discount-input').value);
+    if(!isNaN(val) && !isNaN(dis)) {
+        let ans = val - (val * (dis / 100));
+        calcDisplay.value = ans;
+        
+        let paper = document.getElementById('calc-paper');
+        paper.innerHTML += `<div>${val} داشکان ${dis}% = <strong>${ans}</strong></div>`;
+        paper.scrollTop = paper.scrollHeight;
+    }
+}
+
+document.getElementById('music-upload').addEventListener('change', function(e) {
+    let list = document.getElementById('music-list');
+    list.innerHTML = '';
+    let files = Array.from(e.target.files);
+    files.forEach((file, index) => {
+        let btn = document.createElement('button');
+        btn.innerText = file.name;
+        btn.onclick = () => {
+            let url = URL.createObjectURL(file);
+            let player = document.getElementById('local-audio-player');
+            player.src = url;
+            player.play();
+        };
+        list.appendChild(btn);
+    });
+});
+
+const surahNames = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+function generateSurahs() {
+    let list = document.getElementById('surah-list');
+    list.innerHTML = '';
+    for (let i = 0; i < 114; i++) {
+        let btn = document.createElement('button');
+        btn.innerText = `${i + 1}. ${surahNames[i]}`;
+        btn.onclick = () => {
+            let num = (i + 1).toString().padStart(3, '0');
+            let p = document.getElementById('audio-player');
+            p.src = `https://server7.mp3quran.net/s_gmd/${num}.mp3`;
+            p.play();
+        };
+        list.appendChild(btn);
+    }
+}
+
+let gameLoops = {};
+function openGame(gameId) {
+    document.getElementById('game-menu').style.display = 'none';
+    document.getElementById('game-' + gameId).style.display = 'block';
+    
+    if(gameId === 'xo') resetXO();
+    if(gameId === 'snake') initSnake();
+    if(gameId === 'runner') initRunner();
+    if(gameId === 'tennis') {
+        document.getElementById('tennis-setup').style.display = 'block';
+        document.getElementById('tennis-play').style.display = 'none';
+        cancelAnimationFrame(gameLoops.tennis);
+    }
+    if(gameId === 'penalty') initPenalty();
+    if(gameId === 'car') initCar();
+    if(gameId === 'riddle') initRiddle();
+    if(gameId === 'jokes') loadJokes();
+}
+
+function exitGame() {
+    document.querySelectorAll('.game-container').forEach(g => g.style.display = 'none');
+    document.getElementById('game-menu').style.display = 'block';
+    clearInterval(gameLoops.snake);
+    cancelAnimationFrame(gameLoops.runner);
+    cancelAnimationFrame(gameLoops.tennis);
+    cancelAnimationFrame(gameLoops.car);
+}
+
+// XO
+let xoBoard = Array(9).fill(''), xoPlayer = 'X', xoActive = true;
+function playXO(idx) {
+    if (xoBoard[idx] || !xoActive) return;
+    xoBoard[idx] = xoPlayer;
+    document.getElementsByClassName('xo-cell')[idx].innerText = xoPlayer;
+    checkXO();
+    xoPlayer = xoPlayer === 'X' ? 'O' : 'X';
+}
+function checkXO() {
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (let w of wins) {
+        if (xoBoard[w[0]] && xoBoard[w[0]] === xoBoard[w[1]] && xoBoard[w[0]] === xoBoard[w[2]]) {
+            xoActive = false; return;
+        }
+    }
+    if (!xoBoard.includes('')) xoActive = false;
+}
+function resetXO() {
+    xoBoard.fill(''); xoPlayer = 'X'; xoActive = true;
+    Array.from(document.getElementsByClassName('xo-cell')).forEach(c => c.innerText = '');
+}
+
+// Runner Game (یاری ڕاکردن)
+let runCtx, runY, runDY, runObstacles, runScore, runActive;
+function initRunner() {
+    let cnv = document.getElementById('runnerCanvas'); 
+    runCtx = cnv.getContext('2d');
+    runY = 110; runDY = 0; runObstacles = []; runScore = 0; runActive = true;
+    document.getElementById('runner-score').innerText = '0';
+    cancelAnimationFrame(gameLoops.runner);
+    runnerLoop();
+}
+function runnerJump() {
+    if(runY >= 110 && runActive) runDY = -9; // هێزی بازدان
+    if(!runActive) initRunner(); // ئەگەر دۆڕابوو یارییەکە سەرلەنوێ دەکاتەوە
+}
+function runnerLoop() {
+    if(!runActive) return;
+    runCtx.clearRect(0,0,300,150);
+    
+    // هێزی کێشکردن بۆ خوارەوە
+    runDY += 0.5; 
+    runY += runDY;
+    if(runY > 110) { runY = 110; runDY = 0; }
+    
+    // وێنەکێشانی یاریزان
+    runCtx.fillStyle = "#2196f3"; 
+    runCtx.fillRect(30, runY, 20, 30); 
+
+    // دروستکردنی بەربەستەکان
+    if(Math.random() < 0.015) { 
+        if(runObstacles.length === 0 || runObstacles[runObstacles.length-1].x < 180) {
+            runObstacles.push({x: 300, w: 15, h: 20 + Math.random()*20});
+        }
+    }
+
+    runCtx.fillStyle = "#f44336";
+    for(let i=0; i<runObstacles.length; i++) {
+        let obs = runObstacles[i];
+        obs.x -= 4; // خێرایی بەربەستەکان
+        runCtx.fillRect(obs.x, 140 - obs.h, obs.w, obs.h);
+        
+        // پشکنینی پێکدادان
+        if(obs.x < 50 && obs.x + obs.w > 30 && runY + 30 > 140 - obs.h) {
+            runActive = false;
+        }
+    }
+    
+    runObstacles = runObstacles.filter(o => o.x > -20);
+    
+    if(runActive) {
+        runScore++;
+        document.getElementById('runner-score').innerText = Math.floor(runScore/10);
+        gameLoops.runner = requestAnimationFrame(runnerLoop);
+    } else {
+        runCtx.fillStyle = "rgba(0,0,0,0.6)";
+        runCtx.fillRect(0,0,300,150);
+        runCtx.fillStyle = "white";
+        runCtx.font = "bold 22px Arial";
+        runCtx.fillText("دۆڕایت - Game Over", 50, 80);
+    }
+}
+
+// Snake
+let snkCtx, snake, food, snkDir, snkScore, tSX=0, tSY=0;
+function initSnake() {
+    let snkCnv = document.getElementById('snakeCanvas'); snkCtx = snkCnv.getContext('2d');
+    snake = [{x: 10, y: 10}]; food = {x: 5, y: 5}; snkDir = {x: 1, y: 0}; snkScore = 0;
+    document.getElementById('snake-score').innerText = snkScore;
+    clearInterval(gameLoops.snake);
+    gameLoops.snake = setInterval(updateSnake, 150);
+}
+function updateSnake() {
+    let head = {x: snake[0].x + snkDir.x, y: snake[0].y + snkDir.y};
+    if (head.x < 0 || head.x >= 15 || head.y < 0 || head.y >= 15) return initSnake(); 
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+        snkScore++; document.getElementById('snake-score').innerText = snkScore;
+        food = {x: Math.floor(Math.random()*15), y: Math.floor(Math.random()*15)};
+    } else snake.pop();
+    
+    snkCtx.fillStyle = "black"; snkCtx.fillRect(0,0,300,300);
+    snkCtx.fillStyle = "red"; snkCtx.fillRect(food.x*20, food.y*20, 18, 18);
+    snkCtx.fillStyle = "lime"; snake.forEach(p => snkCtx.fillRect(p.x*20, p.y*20, 18, 18));
+}
+document.getElementById('snakeCanvas').addEventListener('touchstart', e => {
+    tSX = e.changedTouches[0].screenX; tSY = e.changedTouches[0].screenY; e.preventDefault();
+}, {passive: false});
+document.getElementById('snakeCanvas').addEventListener('touchend', e => {
+    let dX = e.changedTouches[0].screenX - tSX, dY = e.changedTouches[0].screenY - tSY;
+    if (Math.abs(dX) > Math.abs(dY)) {
+        if (dX > 20 && snkDir.x === 0) snkDir = {x: 1, y: 0}; else if (dX < -20 && snkDir.x === 0) snkDir = {x: -1, y: 0};
+    } else {
+        if (dY > 20 && snkDir.y === 0) snkDir = {x: 0, y: 1}; else if (dY < -20 && snkDir.y === 0) snkDir = {x: 0, y: -1};
+    }
+});
+
+// Tennis
+let tenCtx, playerY, compY, ballX, ballY, ballDX, ballDY, tenS_P=0, tenS_C=0, compSpeed;
+function startTennis(level) {
+    document.getElementById('tennis-setup').style.display = 'none';
+    document.getElementById('tennis-play').style.display = 'block';
+    
+    let tenCnv = document.getElementById('tennisCanvas'); tenCtx = tenCnv.getContext('2d');
+    playerY = 150; compY = 150; ballX = 150; ballY = 200; 
+    tenS_P = 0; tenS_C = 0;
+    
+    if(level === 'easy') { compSpeed = 2.0; ballDX = 3; ballDY = 3; }
+    else { compSpeed = 4.5; ballDX = 5; ballDY = 5; }
+    
+    updateTenScore();
+    cancelAnimationFrame(gameLoops.tennis);
+    tennisLoop();
+}
+function tennisLoop() {
+    if(tenS_P >= 10 || tenS_C >= 10) {
+        document.getElementById('tennis-setup').style.display = 'block';
+        document.getElementById('tennis-play').style.display = 'none';
+        return;
+    }
+
+    ballX += ballDX; ballY += ballDY;
+    if(ballY <= 0 || ballY >= 400) ballDY *= -1; 
+    if(compY + 30 < ballY) compY += compSpeed; else compY -= compSpeed;
+    
+    let pX = 280, cX = 10; 
+    
+    if(ballX >= 280 && ballY > playerY && ballY < playerY + 60) { ballDX = -Math.abs(ballDX); ballX = 280; }
+    if(ballX <= 20 && ballY > compY && ballY < compY + 60) { ballDX = Math.abs(ballDX); ballX = 20; }
+    
+    if(ballX < 0) { tenS_P++; resetBallT(); }
+    if(ballX > 300) { tenS_C++; resetBallT(); }
+
+    tenCtx.fillStyle = "black"; tenCtx.fillRect(0,0,300,400);
+    tenCtx.fillStyle = "#4caf50"; tenCtx.fillRect(pX, playerY, 10, 60); 
+    tenCtx.fillStyle = "#f44336"; tenCtx.fillRect(cX, compY, 10, 60); 
+    tenCtx.fillStyle = "white"; tenCtx.beginPath(); tenCtx.arc(ballX, ballY, 5, 0, Math.PI*2); tenCtx.fill(); 
+    
+    gameLoops.tennis = requestAnimationFrame(tennisLoop);
+}
+function resetBallT() { ballX = 150; ballY = 200; ballDX *= -1; updateTenScore(); }
+function updateTenScore() {
+    document.getElementById('player-score').innerText = tenS_P;
+    document.getElementById('comp-score').innerText = tenS_C;
+}
+document.getElementById('tennisCanvas').addEventListener('touchmove', e => {
+    playerY = e.touches[0].clientY - document.getElementById('tennisCanvas').getBoundingClientRect().top - 30;
+    e.preventDefault();
+}, {passive: false});
+
+// Penalty
+let penP = 0, penC = 0, penActive = true;
+function initPenalty() {
+    penP = 0; penC = 0; penActive = true;
+    updatePenUI();
+    document.getElementById('pen-msg').innerText = dict[currentLang].pen_msg_start;
+    document.getElementById('goalie').style.left = "125px";
+    document.getElementById('pen-ball').style.bottom = "10px";
+    document.getElementById('pen-ball').style.left = "130px";
+}
+function shootPenalty(dir) {
+    if(!penActive) return;
+    let dirs = ['left', 'center', 'right'];
+    let botDir = dirs[Math.floor(Math.random() * 3)];
+    
+    let ball = document.getElementById('pen-ball');
+    ball.style.bottom = "120px"; 
+    if(dir === 'left') ball.style.left = "30px";
+    else if(dir === 'right') ball.style.left = "230px";
+    else ball.style.left = "130px";
+
+    let goalie = document.getElementById('goalie');
+    if(botDir === 'left') goalie.style.left = "20px";
+    else if(botDir === 'right') goalie.style.left = "210px";
+    else goalie.style.left = "125px";
+
+    penActive = false;
+    setTimeout(() => {
+        if(dir === botDir) penC++;
+        else penP++;
+        
+        updatePenUI();
+        
+        if(penP >= 5 || penC >= 5) {
+            setTimeout(initPenalty, 2000);
+        } else {
+            setTimeout(() => {
+                ball.style.bottom = "10px"; ball.style.left = "130px";
+                goalie.style.left = "125px";
+                penActive = true;
+            }, 1000);
+        }
+    }, 500);
+}
+function updatePenUI() {
+    document.getElementById('pen-player').innerText = penP;
+    document.getElementById('pen-bot').innerText = penC;
+}
+
+// Car
+let carCtx, carX, enemies, shield, shieldTimer, carScore, carSpeed, carMoveDir = 0;
+function initCar() {
+    let cnv = document.getElementById('carCanvas'); carCtx = cnv.getContext('2d');
+    carX = 135; enemies = []; shield = null; shieldTimer = 0; carScore = 0; carSpeed = 3;
+    document.getElementById('car-score').innerText = '0';
+    cancelAnimationFrame(gameLoops.car);
+    carLoop();
+}
+function carLoop() {
+    carScore++;
+    if(carScore % 500 === 0) carSpeed += 0.5;
+    
+    carX += carMoveDir * 4;
+    if(carX < 0) carX = 0; if(carX > 270) carX = 270;
+
+    if(Math.random() < 0.02) enemies.push({x: Math.random() * 270, y: -50, w:30, h:50});
+
+    carCtx.fillStyle = "#333"; carCtx.fillRect(0,0,300,400);
+    
+    carCtx.fillStyle = "red";
+    for(let i=0; i<enemies.length; i++) {
+        let e = enemies[i]; e.y += carSpeed;
+        carCtx.fillRect(e.x, e.y, e.w, e.h);
+        
+        if(e.y < 350 && e.y+e.h > 300 && e.x < carX+30 && e.x+e.w > carX) {
+            return initCar();
+        }
+    }
+    enemies = enemies.filter(e => e.y < 400);
+
+    carCtx.fillStyle = "lime";
+    carCtx.fillRect(carX, 300, 30, 50);
+
+    document.getElementById('car-score').innerText = Math.floor(carScore/10);
+    gameLoops.car = requestAnimationFrame(carLoop);
+}
+
+// Riddles
+let currentRiddles = [];
+
+function initRiddle() {
+    document.getElementById('riddle-result').innerHTML = ''; 
+    let list = multiLangData[currentLang].riddles;
+    let shuffled = list.sort(() => 0.5 - Math.random()).slice(0, 5);
+    currentRiddles = shuffled;
+    
+    let box = document.getElementById('riddle-box');
+    box.innerHTML = '';
+    
+    let plcText = dict[currentLang].riddle_plc;
+
+    shuffled.forEach((r, i) => {
+        box.innerHTML += `
+            <div class="riddle-item" style="margin-bottom: 12px; color: white;">
+                <p style="margin-bottom: 5px;"><strong>${i+1}.</strong> ${r.q}</p>
+                <input type="text" id="rid-ans-${i}" class="riddle-input" placeholder="${plcText}" style="width: 100%; padding: 8px; border-radius: 5px; border: none; outline: none; color: black; box-sizing: border-box;">
+            </div>
+        `;
+    });
+}
+
+function checkRiddles() {
+    let correct = 0;
+    currentRiddles.forEach((r, i) => {
+        let userAns = document.getElementById(`rid-ans-${i}`).value.trim().toLowerCase();
+        let expected = r.a.trim().toLowerCase();
+        let isRight = false;
+        
+        if(userAns === expected) isRight = true;
+        else if (expected.length >= 3 && userAns.length >= 3) {
+            if(expected.includes(userAns) || userAns.includes(expected)) isRight = true;
+        }
+
+        if(isRight) {
+            correct++;
+            document.getElementById(`rid-ans-${i}`).style.boxShadow = "0 0 5px lime";
+        } else {
+            document.getElementById(`rid-ans-${i}`).style.boxShadow = "0 0 5px red";
+            let ansText = dict[currentLang].correct_ans;
+            document.getElementById(`rid-ans-${i}`).value += ` (${ansText}: ${expected})`;
+        }
+    });
+    
+    let resTxt = dict[currentLang].result_txt;
+    let rightTxt = dict[currentLang].right_txt;
+    let wrongTxt = dict[currentLang].wrong_txt;
+    
+    document.getElementById('riddle-result').innerHTML = `${resTxt}: <span style="color:lime;">${correct} ${rightTxt}</span> | <span style="color:red;">${5 - correct} ${wrongTxt}</span>`;
+}
+
+// Jokes
+function loadJokes() {
+    let box = document.getElementById('jokes-box');
+    box.innerHTML = '';
+    let list = multiLangData[currentLang].jokes;
+    let shuffled = list.sort(() => 0.5 - Math.random()).slice(0, 5);
+    shuffled.forEach(j => {
+        // ڕەنگی نووسینەکە کرا بە سپی بۆ ئەوەی دیار بێت
+        box.innerHTML += `<div class="joke-item" style="margin-bottom: 15px; border-bottom: 1px solid #444; padding-bottom: 5px; color: white; font-size: 16px;">${j}</div>`;
+    });
+}
